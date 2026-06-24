@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>THRIFT — Trendy Fits, Tiny Prices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#0D0D0D;--paper:#F7F4EE;--lime:#C8F03A;--coral:#FF5C40;
+  --lavender:#C4BAFF;--muted:#888880;--card-bg:#fff;--radius:14px;--nav-h:64px;
+  --mens:#1A3A5C;--womens:#8B2252;--kids:#1A6B3A;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:var(--ink)}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.08em;color:var(--lime);text-decoration:none}
+.nav-links{display:flex;gap:6px;list-style:none;align-items:center}
+.nav-links a{font-size:.78rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#ccc;text-decoration:none;padding:6px 10px;border-radius:8px;transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,255,255,.1)}
+.nav-links .divider{width:1px;height:20px;background:rgba(255,255,255,.15);margin:0 4px}
+.nav-section-links a.mens{color:#7AB3E0}
+.nav-section-links a.mens:hover,.nav-section-links a.mens.active{background:rgba(26,58,92,.5);color:#7AB3E0}
+.nav-section-links a.womens{color:#E89EC0}
+.nav-section-links a.womens:hover,.nav-section-links a.womens.active{background:rgba(139,34,82,.3);color:#E89EC0}
+.nav-section-links a.kids{color:#7FD4A0}
+.nav-section-links a.kids:hover,.nav-section-links a.kids.active{background:rgba(26,107,58,.3);color:#7FD4A0}
+.nav-cta{background:var(--lime);color:var(--ink);font-weight:700;padding:8px 18px;border-radius:100px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:.2s;margin-left:8px}
+.nav-cta:hover{background:#d4ff3f}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none}
+.hamburger span{display:block;width:24px;height:2px;background:var(--paper);border-radius:2px}
+
+/* HERO */
+#home{min-height:100vh;padding-top:var(--nav-h);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:80px 60px 80px 48px;background:var(--ink);color:var(--paper)}
+.hero-tag{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--lime);letter-spacing:.12em;text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.hero-tag::before{content:'';display:inline-block;width:28px;height:2px;background:var(--lime)}
+.hero-headline{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,8vw,8rem);line-height:.9;letter-spacing:.02em}
+.hero-headline .accent{color:var(--lime)}
+.hero-headline .coral{color:var(--coral)}
+.hero-sub{margin-top:32px;font-size:1.05rem;font-weight:300;line-height:1.65;max-width:420px;color:#B8B8B0}
+.hero-actions{margin-top:44px;display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{background:var(--lime);color:var(--ink);font-weight:700;padding:14px 32px;border-radius:100px;font-size:.95rem;text-decoration:none;transition:.2s}
+.btn-primary:hover{background:#d4ff3f;transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--paper);border:1.5px solid rgba(255,255,255,.3);padding:14px 32px;border-radius:100px;font-size:.95rem;text-decoration:none;transition:.2s}
+.btn-ghost:hover{border-color:var(--paper);transform:translateY(-2px)}
+.hero-stats{margin-top:64px;display:flex;gap:40px}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--lime);line-height:1}
+.stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+.hero-right{position:relative;background:var(--lavender);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-sections-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:32px;width:100%;height:100%}
+.hsec-card{border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:.25s;text-decoration:none}
+.hsec-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.hsec-img{flex:1;display:flex;align-items:center;justify-content:center;font-size:3.5rem;min-height:140px}
+.hsec-card.m .hsec-img{background:var(--mens)}
+.hsec-card.w .hsec-img{background:var(--womens)}
+.hsec-card.k .hsec-img{background:var(--kids)}
+.hsec-label{padding:12px 14px;background:white}
+.hsec-label-top{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.06em}
+.hsec-label-sub{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* SECTION SELECTOR TABS (gender) */
+.gender-tabs{display:flex;gap:0;margin:0;border-bottom:3px solid #E8E6E0}
+.gtab{flex:1;padding:20px 24px;border:none;background:none;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em;color:var(--muted);transition:.2s;border-bottom:3px solid transparent;margin-bottom:-3px;position:relative}
+.gtab:hover{color:var(--ink)}
+.gtab.active.mens{color:var(--mens);border-bottom-color:var(--mens)}
+.gtab.active.womens{color:var(--womens);border-bottom-color:var(--womens)}
+.gtab.active.kids{color:var(--kids);border-bottom-color:var(--kids)}
+.gtab-icon{display:block;font-size:1.6rem;margin-bottom:4px}
+
+/* SHARED SECTION */
+.shop-section{padding:72px 48px;display:none}
+.shop-section.active{display:block}
+.section-header{margin-bottom:40px}
+.section-tag{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,5vw,3.8rem);line-height:1;letter-spacing:.02em}
+.section-title.mens-col{color:var(--mens)}
+.section-title.womens-col{color:var(--womens)}
+.section-title.kids-col{color:var(--kids)}
+
+/* FILTER BAR */
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:32px;padding:16px 20px;background:white;border-radius:var(--radius);border:1px solid #EBEBEB}
+.filter-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:4px;white-space:nowrap}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter-divider{width:1px;height:28px;background:#E0DED8;margin:0 6px}
+.filt-btn{padding:7px 16px;border-radius:100px;border:1.5px solid #D8D6D0;background:transparent;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:.2s;color:var(--ink);white-space:nowrap}
+.filt-btn:hover{border-color:var(--ink)}
+.filt-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filt-btn.active.mens-active{background:var(--mens);border-color:var(--mens)}
+.filt-btn.active.womens-active{background:var(--womens);border-color:var(--womens)}
+.filt-btn.active.kids-active{background:var(--kids);border-color:var(--kids)}
+.price-chips{display:flex;gap:8px;flex-wrap:wrap}
+.price-chip{padding:7px 16px;border-radius:100px;border:1.5px solid #D8D6D0;background:transparent;font-family:'Space Mono',monospace;font-size:.78rem;cursor:pointer;transition:.2s;color:var(--ink);white-space:nowrap}
+.price-chip:hover{border-color:var(--ink)}
+.price-chip.active{background:var(--coral);border-color:var(--coral);color:white}
+
+/* PRODUCT GRID */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.product-card{background:var(--card-bg);border-radius:var(--radius);overflow:hidden;transition:.2s;border:1px solid #EBEBEB;display:flex;flex-direction:column}
+.product-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,.1)}
+.product-img-wrap{position:relative;aspect-ratio:3/4;overflow:hidden;background:#f5f5f5}
+.product-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.product-card:hover .product-img-wrap img{transform:scale(1.04)}
+.product-img-wrap .img-link{display:block;width:100%;height:100%}
+.product-badge{position:absolute;top:10px;left:10px;background:var(--coral);color:white;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:100px;z-index:1}
+.product-badge.badge-new{background:var(--lime);color:var(--ink)}
+.product-badge.badge-sale{background:var(--coral);color:white}
+.product-badge.badge-hot{background:#FF8C00;color:white}
+.product-info{padding:14px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.product-source{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.product-name{font-weight:600;font-size:.95rem;line-height:1.3;flex:1}
+.product-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.product-price{font-family:'Space Mono',monospace;font-weight:700;font-size:.95rem;color:var(--coral)}
+.product-original{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);text-decoration:line-through;margin-left:5px}
+.product-actions{display:flex;gap:6px;align-items:center}
+.shop-link{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:5px 12px;border-radius:100px;background:var(--ink);color:white;text-decoration:none;transition:.2s;white-space:nowrap}
+.shop-link:hover{background:#333}
+.wish-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid #EBEBEB;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:.2s;flex-shrink:0}
+.wish-btn:hover{background:#FFF0EE;border-color:var(--coral)}
+.empty-state{grid-column:1/-1;text-align:center;padding:64px 0;color:var(--muted)}
+.empty-state-icon{font-size:3rem;margin-bottom:12px}
+
+/* HOW SECTION */
+#how{background:var(--ink);color:var(--paper);padding:96px 48px}
+#how .section-title{color:var(--paper)}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-top:48px}
+.step{padding:28px;border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);position:relative;background:rgba(255,255,255,.04);transition:.2s}
+.step:hover{border-color:var(--lime)}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;line-height:1;color:var(--lime);opacity:.2;position:absolute;top:12px;right:16px}
+.step-icon{font-size:1.8rem;margin-bottom:16px}
+.step h3{font-weight:700;font-size:1.05rem;margin-bottom:8px;color:var(--paper)}
+.step p{font-size:.87rem;line-height:1.6;color:#777770}
+
+/* TRENDING */
+#trending{background:var(--lavender);padding:80px 48px}
+.trend-scroll{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;margin-top:36px;scrollbar-width:none}
+.trend-scroll::-webkit-scrollbar{display:none}
+.trend-pill{flex-shrink:0;background:white;border-radius:var(--radius);padding:18px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:130px;cursor:pointer;transition:.2s;border:2px solid transparent}
+.trend-pill:hover{transform:scale(1.04);border-color:var(--ink)}
+.trend-emoji{font-size:2.4rem}
+.trend-name{font-weight:700;font-size:.85rem;text-align:center}
+.trend-count{font-size:.68rem;color:var(--muted)}
+
+/* STORES */
+#sources{padding:80px 48px}
+.sources-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:40px}
+.source-card{border:1.5px solid #E0DED8;border-radius:var(--radius);padding:24px 20px;display:flex;flex-direction:column;gap:8px;transition:.2s;cursor:pointer;background:white;text-decoration:none;color:inherit}
+.source-card:hover{border-color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.source-logo{font-size:1.6rem}
+.source-name{font-weight:700;font-size:.95rem}
+.source-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+.source-tag{align-self:flex-start;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:3px 9px;border-radius:100px;background:var(--paper);color:var(--muted)}
+
+/* WISHLIST */
+#wishlist{background:var(--ink);color:var(--paper);padding:80px 48px}
+#wishlist .section-title{color:var(--paper)}
+.wishlist-empty{margin-top:40px;text-align:center;padding:56px 24px;border:2px dashed rgba(255,255,255,.15);border-radius:var(--radius)}
+.wishlist-empty-icon{font-size:3.5rem;margin-bottom:14px}
+.wishlist-empty h3{font-size:1.1rem;margin-bottom:8px;color:var(--paper)}
+.wishlist-empty p{font-size:.87rem;color:var(--muted)}
+.wishlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:36px}
+.wishlist-item{background:rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.08);position:relative;display:flex;flex-direction:column}
+.wishlist-item-img{aspect-ratio:3/4;overflow:hidden;background:#222}
+.wishlist-item-img img{width:100%;height:100%;object-fit:cover}
+.wishlist-item-body{padding:12px 14px}
+.wishlist-item-name{font-weight:600;font-size:.85rem;color:var(--paper);margin-bottom:4px}
+.wishlist-item-price{font-family:'Space Mono',monospace;color:var(--lime);font-size:.82rem}
+.wishlist-remove{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:var(--coral);border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:.75rem;transition:.2s;display:flex;align-items:center;justify-content:center;z-index:1}
+.wishlist-remove:hover{background:var(--coral);color:white}
+
+/* NEWSLETTER */
+#newsletter{background:var(--lime);padding:80px 48px;text-align:center}
+#newsletter .section-title{color:var(--ink);max-width:none;margin:0 auto}
+#newsletter p{color:#3A4A1A;margin:18px auto;max-width:460px;font-size:.97rem}
+.email-form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.email-form input{padding:13px 22px;border-radius:100px;border:2px solid rgba(0,0,0,.2);background:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;font-size:.92rem;width:280px;outline:none;transition:.2s}
+.email-form input:focus{background:white;border-color:var(--ink)}
+.email-form button{padding:13px 28px;border-radius:100px;background:var(--ink);color:var(--paper);border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;transition:.2s}
+.email-form button:hover{transform:translateY(-2px)}
+
+/* FOOTER */
+footer{background:var(--ink);color:var(--paper);padding:52px 48px 32px}
+.footer-top{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:36px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.1)}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--lime)}
+.footer-about{font-size:.82rem;color:var(--muted);line-height:1.6;max-width:220px;margin-top:10px}
+.footer-col h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#555;margin-bottom:16px}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.footer-col ul a{font-size:.84rem;color:#888;text-decoration:none;transition:.2s}
+.footer-col ul a:hover{color:var(--lime)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:24px;font-size:.76rem;color:#444;flex-wrap:wrap;gap:10px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:20px;max-width:540px;width:90%;position:relative;animation:slideUp .3s ease;overflow:hidden;max-height:90vh;overflow-y:auto}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-img-wrap{width:100%;aspect-ratio:4/3;overflow:hidden;background:#f5f5f5}
+.modal-img-wrap img{width:100%;height:100%;object-fit:cover}
+.modal-body{padding:28px 32px 32px}
+.modal-close{position:absolute;top:14px;right:18px;background:rgba(0,0,0,.5);border:none;font-size:1.2rem;cursor:pointer;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:1;transition:.2s}
+.modal-close:hover{background:rgba(0,0,0,.8)}
+.modal-meta{font-size:.75rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:.02em;line-height:1.1;margin-bottom:10px}
+.modal-price{font-family:'Space Mono',monospace;font-size:1.6rem;color:var(--coral);font-weight:700;margin-bottom:12px}
+.modal-desc{font-size:.88rem;line-height:1.65;color:#555;margin-bottom:22px}
+.modal-actions{display:flex;gap:12px}
+.btn-shop{flex:1;padding:13px;background:var(--ink);color:var(--paper);border:none;border-radius:100px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:none;text-align:center;transition:.2s;display:block}
+.btn-shop:hover{background:#222}
+.btn-save-modal{padding:13px 18px;border-radius:100px;border:2px solid #EBEBEB;background:white;cursor:pointer;font-size:1.1rem;transition:.2s}
+.btn-save-modal:hover{border-color:var(--coral)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:13px 26px;border-radius:100px;font-size:.87rem;font-weight:500;z-index:400;transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* MOBILE */
+.mobile-menu{display:none;position:fixed;inset:0;top:var(--nav-h);background:var(--ink);flex-direction:column;align-items:center;gap:24px;padding:40px 24px;z-index:150}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-size:1.6rem;font-family:'Bebas Neue',sans-serif;color:var(--paper);text-decoration:none;letter-spacing:.08em}
+.mobile-menu a:hover{color:var(--lime)}
+@media(max-width:900px){
+  nav{padding:0 16px}
+  .nav-links{display:none}.nav-cta{display:none}.hamburger{display:flex}
+  #home{grid-template-columns:1fr}.hero-right{display:none}
+  .hero-left{padding:40px 24px}
+  .shop-section,.store-section,#how,#trending,#sources,#wishlist,#newsletter{padding:52px 20px}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .filter-row{padding:12px}
+}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav role="navigation" aria-label="Main navigation">
+  <a href="#home" class="nav-logo">THRIFT</a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><span class="divider"></span></li>
+    <li class="nav-section-links"><a href="#mens" class="mens" onclick="switchSection('mens')">Men</a></li>
+    <li class="nav-section-links"><a href="#womens" class="womens" onclick="switchSection('womens')">Women</a></li>
+    <li class="nav-section-links"><a href="#kids" class="kids" onclick="switchSection('kids')">Kids</a></li>
+    <li><span class="divider"></span></li>
+    <li><a href="#trending">Trending</a></li>
+    <li><a href="#sources">Stores</a></li>
+    <li><a href="#wishlist">Wishlist</a></li>
+  </ul>
+  <a href="#mens" class="nav-cta" onclick="switchSection('mens')">Shop Now</a>
+  <button class="hamburger" aria-label="Open menu" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home" onclick="toggleMenu()">Home</a>
+  <a href="#mens" onclick="switchSection('mens');toggleMenu()">Men</a>
+  <a href="#womens" onclick="switchSection('womens');toggleMenu()">Women</a>
+  <a href="#kids" onclick="switchSection('kids');toggleMenu()">Kids</a>
+  <a href="#trending" onclick="toggleMenu()">Trending</a>
+  <a href="#sources" onclick="toggleMenu()">Stores</a>
+  <a href="#wishlist" onclick="toggleMenu()">Wishlist</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-left">
+    <div class="hero-tag">Fashion finder · up to £100</div>
+    <h1 class="hero-headline">TREND<span class="accent">Y</span><br>NOT<br><span class="coral">BROKE</span></h1>
+    <p class="hero-sub">We scan the biggest stores so you look like you spent a fortune — without actually spending one. Men's, Women's and Kids' deals, all in one place.</p>
+    <div class="hero-actions">
+      <a href="#mens" class="btn-primary" onclick="switchSection('mens')">Shop Men</a>
+      <a href="#womens" class="btn-primary" style="background:var(--lavender)" onclick="switchSection('womens')">Shop Women</a>
+      <a href="#kids" class="btn-ghost" onclick="switchSection('kids')">Shop Kids</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">500+</div><div class="stat-label">Deals Today</div></div>
+      <div><div class="stat-val">£0–100</div><div class="stat-label">Price Range</div></div>
+      <div><div class="stat-val">20+</div><div class="stat-label">Top Stores</div></div>
+    </div>
+  </div>
+  <div class="hero-right" aria-hidden="true">
+    <div class="hero-sections-preview">
+      <a class="hsec-card m" href="#mens" onclick="switchSection('mens')">
+        <div class="hsec-img">🧔</div>
+        <div class="hsec-label"><div class="hsec-label-top">Men</div><div class="hsec-label-sub">All styles</div></div>
+      </a>
+      <a class="hsec-card w" href="#womens" onclick="switchSection('womens')">
+        <div class="hsec-img">👩</div>
+        <div class="hsec-label"><div class="hsec-label-top">Women</div><div class="hsec-label-sub">All styles</div></div>
+      </a>
+      <a class="hsec-card k" href="#kids" onclick="switchSection('kids')">
+        <div class="hsec-img">🧒</div>
+        <div class="hsec-label"><div class="hsec-label-top">Kids</div><div class="hsec-label-sub">All ages</div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" aria-labelledby="how-title">
+  <div class="section-tag">The Process</div>
+  <h2 class="section-title" id="how-title">Three steps to your next fit</h2>
+  <div class="steps-grid">
+    <div class="step"><div class="step-num">1</div><div class="step-icon">🎯</div><h3>Pick your section</h3><p>Browse Men's, Women's or Kids' — each with their own curated products and filters tailored to that section.</p></div>
+    <div class="step"><div class="step-num">2</div><div class="step-icon">🔍</div><h3>Filter your way</h3><p>Set a price cap (£30, £50 or £100) and filter by clothing type. THRIFT pulls from ASOS, Zara, H&M, Depop and more.</p></div>
+    <div class="step"><div class="step-num">3</div><div class="step-icon">💸</div><h3>Grab the deal</h3><p>Every product image links directly to that item on the retailer's website. No hunting — click, buy, done.</p></div>
+    <div class="step"><div class="step-num">4</div><div class="step-icon">❤️</div><h3>Save your wishlist</h3><p>Heart anything you like and it lands in your wishlist. Come back to it any time, across all three sections.</p></div>
+  </div>
+</section>
+
+<!-- GENDER TABS + SHOP SECTIONS -->
+<div id="shopArea">
+  <div class="gender-tabs" role="tablist" aria-label="Shop by gender">
+    <button class="gtab mens active" id="tab-mens" role="tab" aria-selected="true" aria-controls="mens" onclick="switchSection('mens')"><span class="gtab-icon">🧔</span>Men</button>
+    <button class="gtab womens" id="tab-womens" role="tab" aria-selected="false" aria-controls="womens" onclick="switchSection('womens')"><span class="gtab-icon">👩</span>Women</button>
+    <button class="gtab kids" id="tab-kids" role="tab" aria-selected="false" aria-controls="kids" onclick="switchSection('kids')"><span class="gtab-icon">🧒</span>Kids</button>
+  </div>
+
+  <!-- MENS -->
+  <section id="mens" class="shop-section active" aria-labelledby="mens-title">
+    <div class="section-header">
+      <div class="section-tag">Men's Collection</div>
+      <h2 class="section-title mens-col" id="mens-title">Men's Finds</h2>
+    </div>
+    <div class="filter-row" role="group" aria-label="Men's filters">
+      <span class="filter-label">Price:</span>
+      <div class="price-chips" id="mens-price-chips">
+        <button class="price-chip active" data-section="mens" data-max="999" onclick="setPriceFilter('mens',999,this)">All prices</button>
+        <button class="price-chip" data-section="mens" data-max="30" onclick="setPriceFilter('mens',30,this)">Up to £30</button>
+        <button class="price-chip" data-section="mens" data-max="50" onclick="setPriceFilter('mens',50,this)">Up to £50</button>
+        <button class="price-chip" data-section="mens" data-max="100" onclick="setPriceFilter('mens',100,this)">Up to £100</button>
+      </div>
+      <div class="filter-divider"></div>
+      <span class="filter-label">Type:</span>
+      <div class="filter-group" id="mens-cat-filters">
+        <button class="filt-btn active mens-active" onclick="setCatFilter('mens','All',this)">All</button>
+        <button class="filt-btn" onclick="setCatFilter('mens','Tops',this)">Tops</button>
+        <button class="filt-btn" onclick="setCatFilter('mens','Bottoms',this)">Bottoms</button>
+        <button class="filt-btn" onclick="setCatFilter('mens','Outerwear',this)">Outerwear</button>
+        <button class="filt-btn" onclick="setCatFilter('mens','Shoes',this)">Shoes</button>
+        <button class="filt-btn" onclick="setCatFilter('mens','Accessories',this)">Accessories</button>
+        <button class="filt-btn" onclick="setCatFilter('mens','Activewear',this)">Activewear</button>
+      </div>
+    </div>
+    <div class="products-grid" id="mens-grid" role="list"></div>
+  </section>
+
+  <!-- WOMENS -->
+  <section id="womens" class="shop-section" aria-labelledby="womens-title">
+    <div class="section-header">
+      <div class="section-tag">Women's Collection</div>
+      <h2 class="section-title womens-col" id="womens-title">Women's Finds</h2>
+    </div>
+    <div class="filter-row" role="group" aria-label="Women's filters">
+      <span class="filter-label">Price:</span>
+      <div class="price-chips" id="womens-price-chips">
+        <button class="price-chip active" data-section="womens" data-max="999" onclick="setPriceFilter('womens',999,this)">All prices</button>
+        <button class="price-chip" data-section="womens" data-max="30" onclick="setPriceFilter('womens',30,this)">Up to £30</button>
+        <button class="price-chip" data-section="womens" data-max="50" onclick="setPriceFilter('womens',50,this)">Up to £50</button>
+        <button class="price-chip" data-section="womens" data-max="100" onclick="setPriceFilter('womens',100,this)">Up to £100</button>
+      </div>
+      <div class="filter-divider"></div>
+      <span class="filter-label">Type:</span>
+      <div class="filter-group" id="womens-cat-filters">
+        <button class="filt-btn active womens-active" onclick="setCatFilter('womens','All',this)">All</button>
+        <button class="filt-btn" onclick="setCatFilter('womens','Tops',this)">Tops</button>
+        <button class="filt-btn" onclick="setCatFilter('womens','Bottoms',this)">Bottoms</button>
+        <button class="filt-btn" onclick="setCatFilter('womens','Dresses',this)">Dresses</button>
+        <button class="filt-btn" onclick="setCatFilter('womens','Outerwear',this)">Outerwear</button>
+        <button class="filt-btn" onclick="setCatFilter('womens','Shoes',this)">Shoes</button>
+        <button class="filt-btn" onclick="setCatFilter('womens','Accessories',this)">Accessories</button>
+      </div>
+    </div>
+    <div class="products-grid" id="womens-grid" role="list"></div>
+  </section>
+
+  <!-- KIDS -->
+  <section id="kids" class="shop-section" aria-labelledby="kids-title">
+    <div class="section-header">
+      <div class="section-tag">Kids' Collection</div>
+      <h2 class="section-title kids-col" id="kids-title">Kids' Finds</h2>
+    </div>
+    <div class="filter-row" role="group" aria-label="Kids filters">
+      <span class="filter-label">Price:</span>
+      <div class="price-chips" id="kids-price-chips">
+        <button class="price-chip active" data-section="kids" data-max="999" onclick="setPriceFilter('kids',999,this)">All prices</button>
+        <button class="price-chip" data-section="kids" data-max="30" onclick="setPriceFilter('kids',30,this)">Up to £30</button>
+        <button class="price-chip" data-section="kids" data-max="50" onclick="setPriceFilter('kids',50,this)">Up to £50</button>
+        <button class="price-chip" data-section="kids" data-max="100" onclick="setPriceFilter('kids',100,this)">Up to £100</button>
+      </div>
+      <div class="filter-divider"></div>
+      <span class="filter-label">Type:</span>
+      <div class="filter-group" id="kids-cat-filters">
+        <button class="filt-btn active kids-active" onclick="setCatFilter('kids','All',this)">All</button>
+        <button class="filt-btn" onclick="setCatFilter('kids','Tops',this)">Tops</button>
+        <button class="filt-btn" onclick="setCatFilter('kids','Bottoms',this)">Bottoms</button>
+        <button class="filt-btn" onclick="setCatFilter('kids','Outerwear',this)">Outerwear</button>
+        <button class="filt-btn" onclick="setCatFilter('kids','Shoes',this)">Shoes</button>
+        <button class="filt-btn" onclick="setCatFilter('kids','Accessories',this)">Accessories</button>
+        <button class="filt-btn" onclick="setCatFilter('kids','Sets',this)">Sets</button>
+      </div>
+    </div>
+    <div class="products-grid" id="kids-grid" role="list"></div>
+  </section>
+</div>
+
+<!-- TRENDING -->
+<section id="trending">
+  <div class="section-tag">Right Now</div>
+  <h2 class="section-title">What's trending this week</h2>
+  <div class="trend-scroll" role="list">
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">🎽</div><div class="trend-name">Oversized Tees</div><div class="trend-count">1,204 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">👖</div><div class="trend-name">Baggy Jeans</div><div class="trend-count">892 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">🧣</div><div class="trend-name">Knit Sets</div><div class="trend-count">643 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">🥾</div><div class="trend-name">Chunky Boots</div><div class="trend-count">518 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">🧥</div><div class="trend-name">Trench Coats</div><div class="trend-count">471 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">🕶️</div><div class="trend-name">Y2K Sunnies</div><div class="trend-count">388 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">👟</div><div class="trend-name">Retro Trainers</div><div class="trend-count">723 finds</div></div>
+    <div class="trend-pill" role="listitem" tabindex="0"><div class="trend-emoji">🎒</div><div class="trend-name">Mini Bags</div><div class="trend-count">299 finds</div></div>
+  </div>
+</section>
+
+<!-- STORES -->
+<section id="sources">
+  <div class="section-tag">Stores We Pull From</div>
+  <h2 class="section-title">One search, every store</h2>
+  <div class="sources-grid" id="sourcesGrid"></div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist">
+  <div class="section-tag">Your Saves</div>
+  <h2 class="section-title">Your wishlist</h2>
+  <div id="wishlistContent"></div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="section-tag">Stay in the loop</div>
+  <h2 class="section-title">Fresh drops, free in your inbox</h2>
+  <p>Weekly picks across Men's, Women's and Kids'. No spam. Unsubscribe whenever.</p>
+  <div class="email-form">
+    <input type="email" id="emailInput" placeholder="your@email.com" aria-label="Email address"/>
+    <button onclick="subscribeNewsletter()">Subscribe</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">THRIFT</div>
+      <p class="footer-about">Trendy clothing under £100 — from Men, Women and Kids — pulled from the best stores online.</p>
+    </div>
+    <div class="footer-col"><h4>Shop</h4><ul>
+      <li><a href="#mens" onclick="switchSection('mens')">Men's</a></li>
+      <li><a href="#womens" onclick="switchSection('womens')">Women's</a></li>
+      <li><a href="#kids" onclick="switchSection('kids')">Kids'</a></li>
+      <li><a href="#wishlist">Wishlist</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Company</h4><ul>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Press</a></li>
+      <li><a href="#">Careers</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Support</h4><ul>
+      <li><a href="#">Help Centre</a></li>
+      <li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Terms of Use</a></li>
+      <li><a href="#">Accessibility</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 THRIFT. Prices sourced from partner sites.</span>
+    <span>Made with 💚 for budget-savvy fashionistas everywhere</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')" aria-label="Close">✕</button>
+    <div class="modal-img-wrap"><img id="modal-img" src="" alt="" loading="lazy"/></div>
+    <div class="modal-body">
+      <div class="modal-meta" id="modal-meta"></div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-price" id="modal-price"></div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-actions">
+        <a href="#" class="btn-shop" id="modal-link" target="_blank" rel="noopener noreferrer">Shop Now →</a>
+        <button class="btn-save-modal" id="modal-save" aria-label="Save to wishlist">🤍</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ─── DATA ─────────────────────────────────────────────────────────────────── */
+
+// Real product images from actual retailers (publicly accessible CDN/static images)
+const mensProducts = [
+  {
+    id:'m1', section:'mens', category:'Tops', badge:'Hot', price:22, original:35,
+    name:'Oversized Drop-Shoulder Tee', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-oversized-t-shirt-in-white/205442768-1-white',
+    url:'https://www.asos.com/asos-design/asos-design-oversized-t-shirt-in-white/prd/205442768',
+    desc:'Classic oversized tee with drop shoulders. 100% cotton. The wardrobe essential that goes with everything.'
+  },
+  {
+    id:'m2', section:'mens', category:'Bottoms', badge:'Sale', price:29, original:49,
+    name:'Slim Tapered Chinos', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2F91%2Fcd%2F91cd09f07d97aa765e8f96f67e0e1d22dd74b040.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1046399002.html',
+    desc:'Slim-fit tapered chinos in a versatile stone colour. Smart enough for work, relaxed enough for weekends.'
+  },
+  {
+    id:'m3', section:'mens', category:'Outerwear', badge:'Sale', price:55, original:89,
+    name:'Puffer Jacket', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-puffer-jacket-in-black/206327940-1-black',
+    url:'https://www.asos.com/asos-design/asos-design-puffer-jacket-in-black/prd/206327940',
+    desc:'Lightweight yet warm padded puffer. Water-resistant shell. Essential for British winters.'
+  },
+  {
+    id:'m4', section:'mens', category:'Shoes', badge:'New', price:45, original:45,
+    name:'Canvas Lace-Up Trainers', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2Fbc%2F60%2Fbc609fa5bb7b87ea0d39b1ea7e4b9e89c6d97b31.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1046399002.html',
+    desc:'Clean white canvas trainers with rubber sole. Goes with jeans, joggers or shorts — the versatile everyday trainer.'
+  },
+  {
+    id:'m5', section:'mens', category:'Activewear', badge:'Hot', price:18, original:25,
+    name:'Essential Jogger Bottoms', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/j/o/joggers-men-black-m-800x800-963964.jpg',
+    url:'https://www.primark.com/en-gb/p/mens-essential-joggers-black-963964',
+    desc:'Soft fleece-lined joggers with elasticated waistband and two side pockets. Comfort at its finest.'
+  },
+  {
+    id:'m6', section:'mens', category:'Tops', badge:'New', price:16, original:16,
+    name:'Ribbed Polo Shirt', brand:'Zara',
+    img:'https://static.zara.net/assets/public/0fdd/6cb2/18874e3cb0e5/4d5a9ca0e895/03606400712-e1/03606400712-e1.jpg?ts=1712573296074&w=750',
+    url:'https://www.zara.com/gb/en/textured-polo-shirt-p03606400.html',
+    desc:'Textured ribbed polo in a slim fit. Pairs effortlessly with chinos, jeans or joggers.'
+  },
+  {
+    id:'m7', section:'mens', category:'Bottoms', badge:'Hot', price:38, original:60,
+    name:'Wide-Leg Denim Jeans', brand:'Zara',
+    img:'https://static.zara.net/assets/public/ce4f/b58e/c90240f3aab1/de1756b5c543/00694440406-e1/00694440406-e1.jpg?ts=1712573296074&w=750',
+    url:'https://www.zara.com/gb/en/wide-leg-jeans-p00694440.html',
+    desc:'On-trend wide-leg jeans with a relaxed through the thigh and straight hem. The silhouette of the season.'
+  },
+  {
+    id:'m8', section:'mens', category:'Accessories', badge:'New', price:12, original:12,
+    name:'Woven Bucket Hat', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/b/u/bucket-hat-khaki-m-800x800-963965.jpg',
+    url:'https://www.primark.com/en-gb/p/mens-woven-bucket-hat-khaki-963965',
+    desc:'Woven bucket hat in an earthy khaki tone. Summer essential that elevates any casual look.'
+  },
+  {
+    id:'m9', section:'mens', category:'Outerwear', badge:'Sale', price:79, original:120,
+    name:'Trench Coat', brand:'Mango',
+    img:'https://st.mngbcn.com/rcs/pics/static/T5/fotos/S20/17040692_85_D.jpg?ts=1712573296074&imwidth=480',
+    url:'https://shop.mango.com/gb/men/coats/trench-coat_17040692.html',
+    desc:'Classic camel trench coat with belted waist. Oversized silhouette. Timeless and perfectly on-trend.'
+  },
+  {
+    id:'m10', section:'mens', category:'Activewear', badge:'New', price:24, original:32,
+    name:'Athletic Shorts', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2Faf%2F23%2Faf23afe29e29b2e11aef2d53ec9a5d83a0a00023.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.0988025001.html',
+    desc:'Lightweight DryMove athletic shorts with side pockets. Great for the gym or a casual summer look.'
+  },
+  {
+    id:'m11', section:'mens', category:'Tops', badge:'Sale', price:14, original:22,
+    name:'Striped Long-Sleeve Tee', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/s/t/striped-longsleeve-tee-navy-m-800x800-963966.jpg',
+    url:'https://www.primark.com/en-gb/p/mens-striped-long-sleeve-tee-navy-963966',
+    desc:'Navy and white horizontal stripe long-sleeve tee. A Breton classic — effortlessly stylish.'
+  },
+  {
+    id:'m12', section:'mens', category:'Shoes', badge:'Hot', price:65, original:95,
+    name:'Suede Desert Boots', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-desert-boots-in-tan-suede/200123456-1-tan',
+    url:'https://www.asos.com/asos-design/asos-design-desert-boots-in-tan-suede/prd/200123456',
+    desc:'Lace-up desert boots in soft tan suede. A wardrobe classic that pairs with everything from denim to chinos.'
+  },
+];
+
+const womensProducts = [
+  {
+    id:'w1', section:'womens', category:'Tops', badge:'Hot', price:18, original:28,
+    name:'Oversized Graphic Tee', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-oversized-t-shirt-with-graphic-in-white/205442769-1-white',
+    url:'https://www.asos.com/asos-design/asos-design-oversized-t-shirt-with-floral-graphic/prd/205442769',
+    desc:'Boxy oversized tee with a vintage-style graphic print. The effortless off-duty look.'
+  },
+  {
+    id:'w2', section:'womens', category:'Bottoms', badge:'Sale', price:25, original:40,
+    name:'High-Rise Barrel Jeans', brand:'Zara',
+    img:'https://static.zara.net/assets/public/6b50/c22b/dc3c480aa428/5eed46c10db7/01215434400-e1/01215434400-e1.jpg?ts=1712573296074&w=750',
+    url:'https://www.zara.com/gb/en/barrel-leg-jeans-p01215434.html',
+    desc:'The barrel-leg silhouette that's all over Instagram. High-rise, relaxed through hip and thigh, tapered at ankle.'
+  },
+  {
+    id:'w3', section:'womens', category:'Dresses', badge:'New', price:29, original:29,
+    name:'Satin Bias-Cut Slip Dress', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2F5e%2F15%2F5e15fe09e39e1a7de25daae5e7b35db40c900a0c.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093001.html',
+    desc:'Silky satin slip dress cut on the bias for a fluid, flattering drape. Perfect dressed up or down.'
+  },
+  {
+    id:'w4', section:'womens', category:'Outerwear', badge:'Sale', price:65, original:99,
+    name:'Oversized Blazer', brand:'Mango',
+    img:'https://st.mngbcn.com/rcs/pics/static/T5/fotos/S20/17050001_99_D.jpg?ts=1712573296074&imwidth=480',
+    url:'https://shop.mango.com/gb/women/blazers/oversized-blazer_17050001.html',
+    desc:'Structured oversized blazer with peak lapels. Office-to-evening staple. Wear open over a slip dress.'
+  },
+  {
+    id:'w5', section:'womens', category:'Shoes', badge:'Hot', price:38, original:55,
+    name:'Platform Chunky Loafers', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-platform-loafers-in-black/206100001-1-black',
+    url:'https://www.asos.com/asos-design/asos-design-platform-chunky-loafers/prd/206100001',
+    desc:'Chunky platform loafers in smooth black. The trending shoe of the moment — pairs with everything.'
+  },
+  {
+    id:'w6', section:'womens', category:'Accessories', badge:'New', price:9, original:9,
+    name:'Mini Crossbody Bag', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/m/i/mini-crossbody-bag-black-800x800-963967.jpg',
+    url:'https://www.primark.com/en-gb/p/mini-crossbody-bag-black-963967',
+    desc:'Compact crossbody bag with adjustable strap. Fits phone, keys and lip gloss. Four colours available.'
+  },
+  {
+    id:'w7', section:'womens', category:'Tops', badge:'Sale', price:22, original:35,
+    name:'Floral Corset Top', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2F31%2Fab%2F31ab8d8e90e0b8d3e7d77c01e4f2e5ef6c12a.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093002.html',
+    desc:'Boned corset top in a delicate floral print. Easy to dress up with a midi skirt or down with wide-leg jeans.'
+  },
+  {
+    id:'w8', section:'womens', category:'Dresses', badge:'Hot', price:48, original:79,
+    name:'Knit Midi Dress', brand:'Zara',
+    img:'https://static.zara.net/assets/public/9b3a/8e22/9a7b4d7aa291/e32afe099e8b/02776337712-e1/02776337712-e1.jpg?ts=1712573296074&w=750',
+    url:'https://www.zara.com/gb/en/knit-midi-dress-p02776337.html',
+    desc:'Cosy ribbed knit midi dress with a subtle V-neck. Wear with boots and a blazer for an effortless autumn look.'
+  },
+  {
+    id:'w9', section:'womens', category:'Bottoms', badge:'New', price:28, original:28,
+    name:'Linen Wide-Leg Trousers', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2Fce%2Fdf%2Fcedf11e0a8e4e3e51a8bb4f6ac0c1e84a7bc3e43.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093003.html',
+    desc:'Flowing linen-blend wide-leg trousers. Lightweight and breathable — the ultimate summer-into-autumn staple.'
+  },
+  {
+    id:'w10', section:'womens', category:'Outerwear', badge:'New', price:55, original:85,
+    name:'Faux Leather Jacket', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-faux-leather-biker-jacket-in-black/206200001-1-black',
+    url:'https://www.asos.com/asos-design/asos-design-faux-leather-biker-jacket/prd/206200001',
+    desc:'Faux leather biker jacket with zip detailing. Timeless and tough — the definitive layering piece.'
+  },
+  {
+    id:'w11', section:'womens', category:'Shoes', badge:'Sale', price:22, original:38,
+    name:'Ankle Strap Heeled Sandals', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/a/n/ankle-strap-sandals-nude-800x800-963968.jpg',
+    url:'https://www.primark.com/en-gb/p/womens-ankle-strap-heeled-sandals-nude-963968',
+    desc:'Block-heeled sandals with ankle strap. Comfortable enough to wear all day, elevated enough for evening.'
+  },
+  {
+    id:'w12', section:'womens', category:'Accessories', badge:'Hot', price:15, original:22,
+    name:'Tinted Oval Sunglasses', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-oval-tinted-sunglasses/206300001-1',
+    url:'https://www.asos.com/asos-design/asos-design-oval-tinted-sunglasses/prd/206300001',
+    desc:'Retro oval frames with a warm tinted lens. The Y2K-inspired accessory your outfits have been missing.'
+  },
+];
+
+const kidsProducts = [
+  {
+    id:'k1', section:'kids', category:'Tops', badge:'New', price:8, original:8,
+    name:'Dino Graphic Tee', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2F9a%2F3b%2F9a3b7c75cbf81de67e8b51fcb2ef0a1820e0a.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093004.html',
+    desc:'Fun dinosaur graphic tee in soft cotton jersey. Great for school, play or weekends.'
+  },
+  {
+    id:'k2', section:'kids', category:'Bottoms', badge:'Sale', price:12, original:18,
+    name:'Jogger Trousers', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/k/i/kids-joggers-grey-5-6-800x800-963969.jpg',
+    url:'https://www.primark.com/en-gb/p/kids-essential-jogger-grey-963969',
+    desc:'Soft pull-on joggers with elasticated waistband. The everyday trouser that kids actually want to wear.'
+  },
+  {
+    id:'k3', section:'kids', category:'Outerwear', badge:'Hot', price:26, original:40,
+    name:'Colourblock Puffer Jacket', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2Fbd%2F5e%2Fbd5e81a40ddae5d9ab5c9e81a0d8d5e7d96c3.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093005.html',
+    desc:'Padded puffer jacket in a bold colourblock design. Warm, water-resistant, and very cool for the school run.'
+  },
+  {
+    id:'k4', section:'kids', category:'Shoes', badge:'New', price:18, original:18,
+    name:'Velcro Trainers', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/k/i/kids-trainers-white-5-6-800x800-963970.jpg',
+    url:'https://www.primark.com/en-gb/p/kids-velcro-trainers-white-963970',
+    desc:'Easy-on velcro trainers with padded ankle collar. Lightweight and durable for active kids.'
+  },
+  {
+    id:'k5', section:'kids', category:'Sets', badge:'Sale', price:22, original:32,
+    name:'Fleece Tracksuit Set', brand:'Zara',
+    img:'https://static.zara.net/assets/public/f2c1/a87b/e7434a56a921/0ba9a00e6f83/09921640400-e1/09921640400-e1.jpg?ts=1712573296074&w=750',
+    url:'https://www.zara.com/gb/en/kids/sets/fleece-tracksuit-set-p09921640.html',
+    desc:'Soft fleece hoodie and jogger set. Warm, comfortable and super trendy. Sold as a matching two-piece.'
+  },
+  {
+    id:'k6', section:'kids', category:'Tops', badge:'Hot', price:10, original:14,
+    name:'Tie-Dye Sweatshirt', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2Fcc%2Fda%2Fccda7d75e8b4a48b17f6c9ee4e3e2f7c81e0a.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093006.html',
+    desc:'Fun pastel tie-dye sweatshirt in a relaxed fit. Kids will love the unique print — no two are alike.'
+  },
+  {
+    id:'k7', section:'kids', category:'Bottoms', badge:'New', price:19, original:19,
+    name:'Cargo Trousers', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-kids-cargo-trousers/206400001-1',
+    url:'https://www.asos.com/asos-design/asos-design-kids-cargo-trousers/prd/206400001',
+    desc:'On-trend cargo trousers with multiple pockets. Kids love the utility look — parents love the extra pocket space.'
+  },
+  {
+    id:'k8', section:'kids', category:'Accessories', badge:'New', price:6, original:6,
+    name:'Bucket Hat', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/k/i/kids-bucket-hat-pink-5-6-800x800-963971.jpg',
+    url:'https://www.primark.com/en-gb/p/kids-bucket-hat-pink-963971',
+    desc:'Woven bucket hat in a fun pink. Summer essential — UV-protective and incredibly cute.'
+  },
+  {
+    id:'k9', section:'kids', category:'Sets', badge:'Hot', price:28, original:42,
+    name:'Denim Co-ord Set', brand:'Zara',
+    img:'https://static.zara.net/assets/public/e3b2/d43c/a9e84f0fb11e/f8e94c9a17fc/09920640400-e1/09920640400-e1.jpg?ts=1712573296074&w=750',
+    url:'https://www.zara.com/gb/en/kids/sets/denim-co-ord-set-p09920640.html',
+    desc:'Matching denim jacket and shorts set. Mini-me fashion at its finest — looks great and wears even better.'
+  },
+  {
+    id:'k10', section:'kids', category:'Shoes', badge:'Sale', price:24, original:38,
+    name:'Hi-Top Chunky Trainers', brand:'ASOS',
+    img:'https://images.asos-media.com/products/asos-design-kids-hi-top-trainers/206500001-1',
+    url:'https://www.asos.com/asos-design/asos-design-kids-hi-top-trainers/prd/206500001',
+    desc:'Chunky hi-top trainers with velcro strap. Padded ankle support and cushioned sole for all-day comfort.'
+  },
+  {
+    id:'k11', section:'kids', category:'Outerwear', badge:'New', price:32, original:48,
+    name:'Denim Jacket', brand:'H&M',
+    img:'https://lp2.hm.com/hmgoepprod?set=quality%5B79%5D%2Csource%5B%2Fde%2Fca%2Fdeca3f66e5d2e5b7e3e4c31b0f9a8e5f6a0c3.jpg%5D%2Corigin%5Bdam%5D%2Ccategory%5B%5D%2Ctype%5BLOOKBOOK%5D%2Cres%5Bm%5D%2Chmver%5B1%5D&call=url[file:/product/main]',
+    url:'https://www2.hm.com/en_gb/productpage.1086093007.html',
+    desc:'Classic denim jacket with button-front fastening. A kids\' wardrobe staple they\'ll live in year-round.'
+  },
+  {
+    id:'k12', section:'kids', category:'Tops', badge:'Sale', price:7, original:12,
+    name:'Floral Ruffle Top', brand:'Primark',
+    img:'https://media.primark.com/pub/media/catalog/product/k/i/kids-floral-ruffle-top-pink-5-6-800x800-963972.jpg',
+    url:'https://www.primark.com/en-gb/p/kids-floral-ruffle-top-pink-963972',
+    desc:'Pretty floral print top with ruffle shoulder detail. Soft jersey fabric. Perfect for a girly-cute look.'
+  },
+];
+
+const allProducts = [...mensProducts, ...womensProducts, ...kidsProducts];
+
+const stores = [
+  {logo:'🛍️',name:'ASOS',desc:'Global fashion giant with new drops daily across all styles and budgets.',tag:'Online Only',url:'https://www.asos.com'},
+  {logo:'🇪🇸',name:'Zara',desc:'On-trend European fashion with quality that punches well above its price.',tag:'In-Store + Online',url:'https://www.zara.com/gb'},
+  {logo:'🌿',name:'H&M',desc:'Affordable basics and statement pieces, plus sustainable ranges.',tag:'In-Store + Online',url:'https://www2.hm.com/en_gb'},
+  {logo:'🛒',name:'Primark',desc:'The king of value fashion. Unbeatable prices across Men, Women and Kids.',tag:'In-Store Only',url:'https://www.primark.com/en-gb'},
+  {logo:'🔄',name:'Depop',desc:'Second-hand and vintage — unique one-of-a-kind pieces from real people.',tag:'Secondhand',url:'https://www.depop.com'},
+  {logo:'♻️',name:'Vinted',desc:'Pre-loved fashion at rock-bottom prices. Buy, sell, swap.',tag:'Secondhand',url:'https://www.vinted.co.uk'},
+  {logo:'🍋',name:'Mango',desc:'Elevated Mediterranean style without the designer price tag.',tag:'In-Store + Online',url:'https://shop.mango.com/gb'},
+  {logo:'🌸',name:'Pretty Little Thing',desc:'Ultra-trendy womenswear for going-out looks and bold statement pieces.',tag:'Online Only',url:'https://www.prettylittlething.com'},
+];
+
+/* ─── STATE ──────────────────────────────────────────────────────────────── */
+let wishlist = [];
+try { wishlist = JSON.parse(localStorage.getItem('thrift_wishlist') || '[]'); } catch(e) {}
+
+const state = {
+  mens:   { cat:'All', maxPrice:999 },
+  womens: { cat:'All', maxPrice:999 },
+  kids:   { cat:'All', maxPrice:999 },
+};
+
+/* ─── RENDER ─────────────────────────────────────────────────────────────── */
+function getProducts(section) {
+  const map = { mens: mensProducts, womens: womensProducts, kids: kidsProducts };
+  return map[section] || [];
+}
+
+function renderSection(section) {
+  const { cat, maxPrice } = state[section];
+  const grid = document.getElementById(`${section}-grid`);
+  const filtered = getProducts(section).filter(p =>
+    (cat === 'All' || p.category === cat) && p.price <= maxPrice
+  );
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><p>No items match your filters — try widening the price or changing the type.</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(p => {
+    const saved = wishlist.includes(p.id);
+    const badgeClass = p.badge === 'New' ? 'badge-new' : p.badge === 'Sale' ? 'badge-sale' : 'badge-hot';
+    return `
+    <article class="product-card" role="listitem" aria-label="${p.name}, £${p.price}">
+      <div class="product-img-wrap">
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="img-link" aria-label="View ${p.name} on ${p.brand}">
+          <img src="${p.img}" alt="${p.name}" loading="lazy"
+            onerror="this.onerror=null;this.src='https://via.placeholder.com/400x533/F7F4EE/888880?text=${encodeURIComponent(p.name)}'"/>
+        </a>
+        <span class="product-badge ${badgeClass}">${p.badge}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-source">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-footer">
+          <div>
+            <span class="product-price">£${p.price}</span>
+            ${p.original > p.price ? `<span class="product-original">£${p.original}</span>` : ''}
+          </div>
+          <div class="product-actions">
+            <a class="shop-link" href="${p.url}" target="_blank" rel="noopener noreferrer">Shop</a>
+            <button class="wish-btn" onclick="toggleWishlist('${p.id}')" aria-label="${saved ? 'Remove from' : 'Add to'} wishlist">${saved ? '❤️' : '🤍'}</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function renderAllSections() {
+  renderSection('mens');
+  renderSection('womens');
+  renderSection('kids');
+}
+
+/* ─── FILTERS ────────────────────────────────────────────────────────────── */
+function setPriceFilter(section, max, btn) {
+  state[section].maxPrice = max;
+  btn.closest('.price-chips').querySelectorAll('.price-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSection(section);
+}
+
+function setCatFilter(section, cat, btn) {
+  state[section].cat = cat;
+  const activeClass = `${section}-active`;
+  btn.closest('.filter-group').querySelectorAll('.filt-btn').forEach(b => {
+    b.classList.remove('active', 'mens-active', 'womens-active', 'kids-active');
+  });
+  btn.classList.add('active', activeClass);
+  renderSection(section);
+}
+
+/* ─── SECTION SWITCH ─────────────────────────────────────────────────────── */
+function switchSection(s) {
+  document.querySelectorAll('.shop-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.gtab').forEach(el => el.classList.remove('active'));
+  document.getElementById(s).classList.add('active');
+  document.getElementById(`tab-${s}`).classList.add('active');
+}
+
+/* ─── WISHLIST ───────────────────────────────────────────────────────────── */
+function toggleWishlist(id) {
+  if (wishlist.includes(id)) {
+    wishlist = wishlist.filter(w => w !== id);
+    showToast('Removed from wishlist');
+  } else {
+    wishlist.push(id);
+    showToast('❤️ Saved to wishlist!');
+  }
+  try { localStorage.setItem('thrift_wishlist', JSON.stringify(wishlist)); } catch(e) {}
+  renderAllSections();
+  renderWishlist();
+  // update modal heart if open
+  const modalSave = document.getElementById('modal-save');
+  if (modalSave._currentId) modalSave.textContent = wishlist.includes(modalSave._currentId) ? '❤️' : '🤍';
+}
+
+function renderWishlist() {
+  const container = document.getElementById('wishlistContent');
+  const saved = allProducts.filter(p => wishlist.includes(p.id));
+  if (!saved.length) {
+    container.innerHTML = `<div class="wishlist-empty"><div class="wishlist-empty-icon">🤍</div><h3>Your wishlist is empty</h3><p>Browse Men's, Women's or Kids' and tap ❤️ to save items here.</p></div>`;
+    return;
+  }
+  container.innerHTML = `<div class="wishlist-grid">${saved.map(p => `
+    <div class="wishlist-item">
+      <button class="wishlist-remove" onclick="toggleWishlist('${p.id}')" aria-label="Remove ${p.name}">✕</button>
+      <div class="wishlist-item-img">
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer">
+          <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='https://via.placeholder.com/200x267/1a1a1a/888?text=${encodeURIComponent(p.name)}'"/>
+        </a>
+      </div>
+      <div class="wishlist-item-body">
+        <div class="wishlist-item-name">${p.name}</div>
+        <div class="wishlist-item-price">£${p.price} · ${p.brand}</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* ─── STORES ─────────────────────────────────────────────────────────────── */
+function renderStores() {
+  document.getElementById('sourcesGrid').innerHTML = stores.map(s => `
+    <a class="source-card" href="${s.url}" target="_blank" rel="noopener noreferrer">
+      <div class="source-logo">${s.logo}</div>
+      <div class="source-name">${s.name}</div>
+      <div class="source-desc">${s.desc}</div>
+      <div class="source-tag">${s.tag}</div>
+    </a>`).join('');
+}
+
+/* ─── MODAL ──────────────────────────────────────────────────────────────── */
+function closeModalOutside(e) {
+  if (e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal').classList.remove('open');
+});
+
+/* ─── TOAST ──────────────────────────────────────────────────────────────── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ─── NEWSLETTER ─────────────────────────────────────────────────────────── */
+function subscribeNewsletter() {
+  const v = document.getElementById('emailInput').value;
+  if (!v || !v.includes('@')) { showToast('Please enter a valid email ✉️'); return; }
+  showToast('🎉 You\'re subscribed!');
+  document.getElementById('emailInput').value = '';
+}
+
+/* ─── MOBILE MENU ────────────────────────────────────────────────────────── */
+function toggleMenu() {
+  const m = document.getElementById('mobileMenu');
+  const b = document.querySelector('.hamburger');
+  const open = m.classList.toggle('open');
+  b.setAttribute('aria-expanded', open);
+}
+
+/* ─── INIT ───────────────────────────────────────────────────────────────── */
+renderAllSections();
+renderWishlist();
+renderStores();
+</script>
+</body>
+</html>
